@@ -12,30 +12,41 @@ from rassid.methods.classic import estimates
 FIRST_LESSON = 1990           # smallest triangle used as a lesson: three accident years
 
 
-def visible(panel: Panel, now: Snapshot) -> Snapshot:
-    """Everything known at the valuation date for all insurers and accident years, including years older than the triangle."""
-    years = panel.years[panel.years <= now.valuation]
-    known = np.add.outer(years, np.arange(panel.paid.shape[2])) <= now.valuation
+def visible(panel: Panel, year: int) -> Snapshot:
+    """Everything known at the end of `year` for all insurers, including accident years older than the triangle."""
+    years = panel.years[panel.years <= year]
+    known = np.add.outer(years, np.arange(panel.paid.shape[2])) <= year
     paid, case, booked = (np.where(known, getattr(panel, m)[:, :len(years)], np.nan) for m in ("paid", "case", "booked"))
-    return Snapshot(now.valuation, panel.insurers, years, paid, case, booked, panel.premium[:, :len(years)].copy())
+    return Snapshot(year, panel.insurers, years, paid, case, booked, panel.premium[:, :len(years)].copy())
 
 
-def predict_all(panel: Panel, valuation: int, history: dict | None = None) -> pd.DataFrame:
-    """Every method's estimate for each insurer and accident year at one valuation date. No outcome in here.
+class History:
+    """Descriptions of past valuation dates. They never change, so each is computed once."""
 
-    `history` keeps the descriptions of earlier valuation dates, which never change, to avoid computing them again.
-    """
-    history = {} if history is None else history
-    for u in range(FIRST_LESSON, valuation + 1):
-        if u not in history:
-            snap = snapshot(panel, u)
-            history[u] = (snap, panel_model.describe(snap, estimates(snap)))
-    now, new = history[valuation]
-    seen = visible(panel, now)
-    train = pd.concat([panel_model.lessons(*history[u], seen) for u in range(FIRST_LESSON, valuation)], ignore_index=True)
+    def __init__(self, panel: Panel):
+        self.panel, self.done = panel, {}
+
+    def at(self, valuation: int) -> tuple[Snapshot, pd.DataFrame]:
+        if valuation not in self.done:
+            snap = snapshot(self.panel, valuation)
+            self.done[valuation] = (snap, panel_model.describe(snap, estimates(snap)))
+        return self.done[valuation]
+
+    def lessons(self, known_at: int, last_valuation: int | None = None) -> pd.DataFrame:
+        """Past triangles with the cost known at the end of `known_at`."""
+        seen = visible(self.panel, known_at)
+        dates = range(FIRST_LESSON, (last_valuation or known_at - 1) + 1)
+        return pd.concat([panel_model.lessons(*self.at(u), seen) for u in dates], ignore_index=True)
+
+
+def predict_all(history: History, valuation: int) -> pd.DataFrame:
+    """Every method's estimate for each insurer and accident year at one valuation date. No outcome in here."""
+    now, new = history.at(valuation)
+    train = history.lessons(valuation)
     known = estimates(now)
-    known["rassid"] = panel_model.fit_predict(train, new).reshape(now.premium.shape) * now.premium
-    known["rassid_assisted"] = panel_model.fit_predict(train, new, own_opinion=True).reshape(now.premium.shape) * now.premium
+    for name, own_opinion in (("rassid", False), ("rassid_assisted", True)):
+        model = panel_model.fit(train, own_opinion, valuation)
+        known[name] = model.predict(new).reshape(now.premium.shape) * now.premium
     table = new[["valuation", "line", "code", "year", "age", "premium", "size"]].copy()
     table["paid_to_date"] = now.diagonal("paid").ravel()
     for name, value in known.items():
@@ -45,10 +56,9 @@ def predict_all(panel: Panel, valuation: int, history: dict | None = None) -> pd
 
 def run(panel: Panel, valuations) -> pd.DataFrame:
     """Predictions with the real outcome beside them."""
-    history: dict = {}
-    parts = []
+    history, parts = History(panel), []
     for v in valuations:
-        table = predict_all(panel, v, history)
-        snap = history[v][0]
+        table = predict_all(history, v)
+        snap = history.at(v)[0]
         parts.append(table.assign(final=outcome(panel, snap).ravel(), final_paid=outcome(panel, snap, "paid").ravel()))
     return pd.concat(parts, ignore_index=True)

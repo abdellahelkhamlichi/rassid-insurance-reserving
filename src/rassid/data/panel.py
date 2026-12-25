@@ -53,7 +53,7 @@ class Snapshot:
         return getattr(self, measure)[:, i, self.n - 1 - i]
 
     def take(self, rows) -> Snapshot:
-        return Snapshot(self.valuation, self.insurers[rows].reset_index(drop=True), self.years, self.paid[rows],
+        return Snapshot(self.valuation, self.insurers.loc[rows].reset_index(drop=True), self.years, self.paid[rows],
                         self.case[rows], self.booked[rows], self.premium[rows])
 
 

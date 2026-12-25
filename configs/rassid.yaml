@@ -33,3 +33,22 @@ lines:
 eligibility:
   min_average_premium: 1000      # thousand dollars a year, net of reinsurance
   max_premium_jump: 10           # no accident year above 10 times, or below a tenth of, the median year
+
+# Everything below was added after the test. It does not change any estimate, only what is done with it.
+cash_flows:
+  years_after_lag_10: 10         # the part unpaid after ten years is paid over this many more years, decreasing
+  yearly_decay: 0.75
+
+inflation:
+  index: {ppauto: all_items, comauto: all_items, wkcomp: medical_care, othliab: all_items, medmal: medical_care, prodliab: all_items}
+  # Yearly inflation above what the past already contains, year by year after the valuation date.
+  scenarios:
+    neutral: [0.0]
+    shock_then_calm: [0.05, 0.04, 0.02, 0.0]
+    lasting_drift: [0.02]        # the last value continues
+    disinflation: [-0.01]
+
+ifrs17:
+  confidence_level: 0.75         # risk adjustment read on the distribution of the reserve
+  cost_of_capital: 0.06          # alternative method: yearly cost of the capital held up to the 99.5% level
+  capital_level: 0.995
