@@ -1,0 +1,40 @@
+{
+ "all_new_years": {
+  "interval_95": {
+   "rassid": [
+    0.78627,
+    0.922999
+   ],
+   "rassid_assisted": [
+    0.747035,
+    0.866488
+   ],
+   "insurer": [
+    0.910006,
+    1.15898
+   ]
+  },
+  "rassid_better_than_insurer": 0.997,
+  "assisted_better_than_rassid": 0.9875
+ },
+ "2007": {
+  "interval_95": {
+   "rassid": [
+    0.644176,
+    1.03562
+   ],
+   "rassid_assisted": [
+    0.604162,
+    0.995097
+   ],
+   "insurer": [
+    0.915281,
+    1.51807
+   ]
+  },
+  "rassid_better_than_insurer": 0.996,
+  "assisted_better_than_rassid": 0.751
+ },
+ "cases": 2415,
+ "cases_2007": 255
+}

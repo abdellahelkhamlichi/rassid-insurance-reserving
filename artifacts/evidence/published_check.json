@@ -1,0 +1,17 @@
+{
+ "Mack Incurred": {
+  "triangles": 200,
+  "within_2_points": 199,
+  "median_gap": 0.0157236
+ },
+ "Mack Paid": {
+  "triangles": 200,
+  "within_2_points": 199,
+  "median_gap": 0.0112173
+ },
+ "ODP": {
+  "triangles": 200,
+  "within_2_points": 189,
+  "median_gap": 0.375
+ }
+}

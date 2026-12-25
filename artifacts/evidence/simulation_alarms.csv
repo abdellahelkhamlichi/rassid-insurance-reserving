@@ -1,0 +1,9 @@
+world,warning,alarm_rate,median
+steady,calendar_drift,0.095,0
+steady,settlement_drift,0.08,0
+inflation_shock,calendar_drift,0.8525,2.62398
+inflation_shock,settlement_drift,0.0925,-0.601031
+faster_settlement,calendar_drift,0.1025,-0.334041
+faster_settlement,settlement_drift,0.555,2.13601
+more_prudent_case_reserves,calendar_drift,0.0025,0
+more_prudent_case_reserves,settlement_drift,0.345,-1.54502

@@ -1,0 +1,6 @@
+model,ppauto,comauto,wkcomp,othliab,average
+"Mack chain-ladder, as published",0.038,0.06,0.053,0.134,0.07125
+"AutoML, as published",0.036,0.068,0.067,0.142,0.07825
+"DeepTriangle, as published",0.025,0.043,0.046,0.109,0.05575
+"Mack chain-ladder, our code",0.0381545,0.0610745,0.0531162,0.136728,0.0722683
+RASSID panel model,0.0191597,0.0422457,0.0500252,0.0945399,0.0514926
