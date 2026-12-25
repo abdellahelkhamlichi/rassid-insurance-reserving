@@ -1,0 +1,35 @@
+# Every number that shapes a result lives here. The "design" block was fixed before the 1998-2007 file was opened.
+seed: 20071231
+
+sources:
+  # Schedule P triangles with their outcomes, compiled for the Casualty Actuarial Society (CAS).
+  design:            # accident years 1988-1997 (Meyers and Shi, 2011)
+    base_url: https://raw.githubusercontent.com/problemofpoints/reservetestr/fbe38e1988134d82a15750de4ab97d2a60510881/data-raw
+    files:
+      comauto_pos.csv: 3a9fa9d6cae8a40b9850b76bfa06bd8be66f855bffe1242d0b02b27130c52375
+      medmal_pos.csv: 4fee1fa5b3e1bc56cd791e710e135d3c159283542e049b5fdf12ecd6c644c766
+      othliab_pos.csv: 0a0773babb5f8e001c2ed985c8887db45fcfbb9b4d56dfdbe7bd93e87d45314f
+      ppauto_pos.csv: 91ba5dc6d81d93136dc904549c5eb56532031438c9f0ab07cac16a5826ea2250
+      prodliab_pos.csv: a922336fecacd05b6eaa360db162f768bbcf391b95c75e91a1dee6910e435ff9
+      wkcomp_pos.csv: 46f0388622941ab22148e7c15c6b137745cfd1dd396ba0e8b7bc73affda7c806
+  published:         # per-insurer results printed in Meyers (2019), used to check our code
+    base_url: https://raw.githubusercontent.com/problemofpoints/reservetestr/fbe38e1988134d82a15750de4ab97d2a60510881/data-raw
+    files:
+      Model_Output.xlsx: a2cb0c89dd6db48af638691e3f68bf42daece195965f80393013b92e1dbf8a53
+  test:              # accident years 1998-2007 (compiled for the CAS by S&P Global)
+    base_url: https://raw.githubusercontent.com/casact/chainladder-python/v0.10.1/chainladder/utils/data
+    files:
+      clrd2025.csv: 045f10559ec9ed2bb0b4e5f74f9d611e20723ce51c7192a30b0dabcb75111456
+
+lines:
+  ppauto: Private passenger auto
+  comauto: Commercial auto
+  wkcomp: Workers' compensation
+  othliab: Other liability
+  medmal: Medical malpractice
+  prodliab: Products liability
+
+# Which insurers are studied at a valuation date. Only facts known at that date are used.
+eligibility:
+  min_average_premium: 1000      # thousand dollars a year, net of reinsurance
+  max_premium_jump: 10           # no accident year above 10 times, or below a tenth of, the median year

@@ -1,0 +1,10 @@
+,relative_error,typical_error,bias,dates_better_than_chain_ladder
+chain_ladder_paid,1.5173,0.2552,0.1644,0.0
+chain_ladder_case,1.0,0.173,0.0606,0.0
+bornhuetter_ferguson,0.9564,0.1739,0.0493,0.6
+pooled_chain_ladder,0.9214,0.1803,0.0374,1.0
+cape_cod_paid,1.3503,0.2898,0.1148,0.0
+cape_cod_case,0.8611,0.175,0.031,1.0
+insurer,1.0291,0.1965,0.181,0.4
+rassid,0.7183,0.1413,0.0901,1.0
+rassid_assisted,0.6943,0.1384,0.0881,1.0
