@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RASSID insurance reserves</title>
+<meta name="claude:search" content="Interactive page of RASSID, a reserving platform for insurers. The reader sets the reserve of a real insurer, then sees what was really paid over the next nine years and how the insurer, chain-ladder and the model did. Charts compare methods, show that 90% ranges are too narrow, and turn a reserve into an inflation scenario and an IFRS 17 liability. Pink newspaper graphics look. Also: loss reserving demo, chain-ladder backtest, actuarial dashboard.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--field:light-dark(#fff6f3,#2a201c);--ink:light-dark(#1a1817,#fbeae5);--mute:light-dark(#5c4f4a,#c4aea6);--line:light-dark(#dcb5aa,#54433c);--teal:light-dark(#0d7680,#5cc4cd);--claret:light-dark(#990f3d,#ff86a5);--grey:light-dark(#a88f87,#8b766e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-weight:800;line-height:1.06;margin:0;text-wrap:balance;letter-spacing:-.012em}h1{font-size:clamp(32px,4.6vw,52px)}h2{font-size:clamp(26px,3.4vw,40px)}h3{font-size:18px;line-height:1.3;letter-spacing:0}
+p{margin:0;max-width:66ch}.s{font-size:14px;line-height:1.45;color:var(--mute)}.v{display:grid;gap:16px;align-content:start}
+.band{padding:clamp(34px,5vw,68px) max(5vw,16px)}.band>div{max-width:1200px;margin:auto}.field{background:var(--field)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(28px,4vw,60px);align-items:start}
+.big{font-size:clamp(28px,4vw,46px);font-variant-numeric:tabular-nums}
+.bars{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr) 56px;gap:9px 14px;align-items:center;font-size:15px}.bars i{display:block;height:24px;background:var(--grey)}.bars i.t{background:var(--teal)}.bars i.c{background:var(--claret)}.bars b{font-variant-numeric:tabular-nums;text-align:right}
+@media(max-width:520px){.bars{grid-template-columns:minmax(0,1fr) 56px;gap:2px 12px}.bars span{grid-column:1/-1;margin-top:8px}}
+svg{display:block;width:100%;overflow:visible}svg text{font:13px "Libre Franklin",sans-serif;fill:var(--mute)}svg text.n{fill:var(--ink);font-weight:600}
+button,select{height:46px;padding:0 18px;border-radius:0;border:2px solid var(--ink);background:none;color:var(--ink);font:600 16px "Libre Franklin",sans-serif;cursor:pointer;max-width:100%}button.go{background:var(--ink);color:var(--bg)}select{padding:0 10px}option{background:var(--bg);color:var(--ink)}
+label{display:grid;gap:2px;font-size:15px}label b{font-variant-numeric:tabular-nums}input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--claret)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}td,th{padding:8px 0 8px 8px;text-align:right;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left;padding-left:0}tr.me{font-weight:600}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 20px;margin-bottom:20px;font-weight:600}.hero{padding-top:22px}
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(22px,3.4vw,52px);align-items:start}@media(max-width:860px){.play{display:flex;flex-direction:column;align-items:stretch;gap:16px}.play>div{display:contents}.play h1{order:1}.play p{order:2}#run{order:3;height:280px!important}.play label{order:4}.play .row{order:5}#ans{order:6;min-height:0}}
+.row{display:flex;flex-wrap:wrap;gap:10px}#guess{color:var(--claret)}#ans{min-height:178px}
+.who{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:7px 14px;align-items:center;font-size:15px;font-variant-numeric:tabular-nums}.who i{display:block;height:16px;background:var(--grey)}.who b{text-align:right}
+</style>
+<header class="band hero"><div><div class="top"><span>RASSID, insurance reserving</span><span class="s">Abdellah El Khamlichi</span></div>
+<div class="play"><div class="v"><h1>Claims from ten years ago are still being paid. How much should be set aside?</h1>
+<p>An insurer must answer every 31 December. This page reopens real answers from 1998 to 2007 and compares them with what was really paid. Try one yourself.</p>
+<p class="s" id="card"></p>
+<label for="slide"><span>Your reserve on 31 December 2007: <b class="big" id="guess"></b></span><input type="range" id="slide" min="0" max="100" step="1"></label>
+<div class="row"><button class="go" id="show" type="button">Show what happened</button><button id="next" type="button">Another insurer</button></div></div>
+<div class="v"><svg id="run" style="height:400px" role="img" aria-label="Total paid on the claims of 1998 to 2007, by year"></svg><div id="ans" class="v" aria-live="polite"></div></div></div></div></header>
+
+<section class="band field"><div class="v" style="gap:30px"><div class="v"><h2>Learning from other insurers beats the experts' own reserves, most years</h2>
+<p>Each past triangle of each insurer is a lesson: what it looked like then, and how the estimate was later corrected. RASSID learns the correction from hundreds of them. The method was fixed, and the fix recorded in the code history, before the 1998 to 2007 data was opened.</p></div>
+<div class="two"><div class="v"><h3>Average error over ten year ends, chain-ladder = 1</h3><div class="bars" id="err"></div><p class="s" id="errn"></p></div>
+<div class="v"><h3>Same error, year by year</h3><svg id="yr" height="270" role="img" aria-label="Error by valuation date for the insurers and for RASSID"></svg><p class="s">In 2000 and 2001 the insurers did better than RASSID. Their estimates hold information that triangles do not show: once added to the model, they lower its average error further.</p></div></div></div></section>
+
+<style>.teal{background:#0d5c64;color:#fff}.teal .s{color:#cfe6e8}.teal .bars i{background:#7fb3b8}.teal .bars i.k{background:#ffe3dc}.track{position:relative}.track::after{content:"";position:absolute;left:90%;top:-5px;bottom:-5px;border-left:2px dashed #fff}</style>
+<section class="band teal"><div class="two"><div class="v"><h2>A "90% range" usually holds six or seven times out of ten</h2>
+<p>Actuaries give a range beside the reserve. If it says 90%, nine outcomes in ten should fall inside. Two standard formulas, Mack and the bootstrap, manage 61% and 65%.</p>
+<p>RASSID measures its doubt on real past errors. It still promised too much: 90% announced, 80% observed. Re-reading the errors each year, a repair added after the test, brings it to 83% overall and 89% at the last date. At the turning point of 2001 it falls to 75%: no method that learns from past errors saw it coming.</p>
+<p class="s">The Bayesian model of Meyers (2019) is as honest about its doubt, but its forecasts, read only from payments, are further from the truth: its overall score is <span id="cr"></span> against <span id="cr2"></span>, lower being better.</p></div>
+<div class="v"><h3>Outcomes inside the announced 90% range</h3><div class="bars" id="cov"></div><p class="s">2,415 reserves, ten year ends. Dashed line: the promise.</p></div></div></section>
+
+<style>.dv{display:grid;grid-template-columns:minmax(0,128px) minmax(0,1fr) 52px;gap:7px 10px;align-items:center;font-size:14px}.dv div{position:relative;height:22px;background:linear-gradient(var(--line),var(--line)) 25% 0/1px 100% no-repeat}.dv div i{position:absolute;top:0;bottom:0;background:var(--claret)}.dv div i.z{background:var(--grey)}.dv b{text-align:right;font-variant-numeric:tabular-nums}.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:30px 44px}</style>
+<section class="band"><div class="v" style="gap:30px"><div class="v"><h2>Each method breaks for its own reason</h2><p>Real data shows who was wrong, not why. So a small insurer was simulated claim by claim, 400 times, changing one thing in its last two years. The bars show how far each reserve ends from the truth.</p></div>
+<div class="three" id="sim"></div>
+<div class="two"><p>The remedy is to watch the triangle. Two warnings look for a change in costs and a change in the speed of payment. <span id="way"></span></p><p id="dis"></p></div></div></section>
+
+<style>.ctl{display:grid;gap:14px}.lic{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;font-variant-numeric:tabular-nums}.lic>*{padding:9px 0;border-bottom:1px solid var(--line)}.lic .e{font-weight:800;border-bottom:0}</style>
+<section class="band field"><div class="v" style="gap:30px"><div class="v"><h2>For the finance director: one amount, one range, one shock</h2></div>
+<div class="two"><div class="ctl"><label for="who"><span>Insurer</span><select id="who"></select></label><div><div class="s">Set aside, before discounting</div><div class="big" id="amt"></div><p class="s" id="rng"></p></div>
+<label for="sh"><span>Prices rise faster than before by <b id="sho"></b> a year</span><input type="range" id="sh" min="-2" max="8" step="0.5" value="3"></label><label for="du"><span>during <b id="duo"></b></span><input type="range" id="du" min="1" max="10" step="1" value="3"></label>
+<p id="inf"></p></div>
+<div class="v"><h3>Liability for incurred claims, IFRS 17</h3><div class="lic" id="lic"></div><p class="s">Discounted with US Treasury yields of 31 December 2007. The risk adjustment is read at the 75% level of the range. Contracts not yet expired, reinsurance and grouping are out of scope.</p>
+<p class="s" id="fore"></p></div></div></div></section>
+
+<section class="band"><div class="two"><div class="v"><h2>What moved the liability during <span id="yo"></span></h2><p>All insurers followed from one year end to the next, in billions of dollars. Every line is computed from real payments and new estimates, and the total closes exactly.</p><label for="ye"><span>Year</span><input type="range" id="ye" min="1999" max="2007" step="1" value="2001"></label></div>
+<div class="v"><div class="lic" id="mov"></div></div></div></section>
+
+<section class="band field"><div class="two"><div class="v"><h2>Checked against published results</h2><p id="chk"></p><p>The table repeats the test of a well-known neural network on its own 200 triangles from 1997. RASSID, a regression and small trees trained in seconds, does as well. This one is not a blind test: 1997 was among the dates used to design it.</p></div>
+<div class="v"><h3>Average error on the total paid after ten years</h3><table id="deep"></table></div></div></section>
+
+<section class="band"><div class="two"><div class="v"><h2>What this cannot tell you</h2><p>The data is American, twenty years old, and covers insurers that survived until 2016. Another market needs its own lessons.</p><p>The final cost includes what insurers still expected to pay after ten years: <span id="t1"></span> of the total in personal auto, <span id="t2"></span> in workers' compensation.</p><p>At the 2007 date alone, the advantage over chain-ladder could still be luck: its 95% interval runs from <span id="lo"></span> to <span id="hi"></span>. Over ten dates it does not reach 1.</p></div>
+<div class="v"><h2>How it is built</h2><p>Python: chain-ladder, Mack, bootstrap, Bornhuetter-Ferguson, Cape Cod, credibility, a Bayesian model, robust regression and LightGBM, with an API, reports in English and French, and tests that run on every change.</p><p>Data: Schedule P loss triangles compiled for the Casualty Actuarial Society by Meyers and Shi (1988 to 1997) and by S&amp;P Global (1998 to 2007). Insurers are shown by code only.</p>
+<p><a href="https://github.com/abdellahelkhamlichi/rassid-insurance-reserving">Code, protocol and full validation report</a></p></div></div></section>
+
+<script>{
+const D=/*DATA*/null,$=i=>document.getElementById(i),L={ppauto:'Private passenger auto',comauto:'Commercial auto',wkcomp:"Workers' compensation",othliab:'Other liability',medmal:'Medical malpractice',prodliab:'Products liability'};
+const M={chain_ladder_paid:'Chain-ladder, payments only',chain_ladder_case:'Chain-ladder',bornhuetter_ferguson:'Bornhuetter-Ferguson',cape_cod_case:'Cape Cod, pooled',insurer:"Insurers' own reserves",rassid:'RASSID',rassid_assisted:"RASSID with insurers' opinion"};
+const $m=x=>{const a=Math.abs(x)/1000,s=x<0?'−':'';return s+'$'+(a>=1000?(a/1000).toFixed(2)+'bn':a>=100?a.toFixed(0)+'m':a.toFixed(1)+'m')},pc=(x,d=0)=>(100*x).toFixed(d).replace('-','−')+'%',sg=x=>(x>0?'+':'')+pc(x);
+const T=D.insurers,mid=l=>{const a=T.filter(x=>x.l===l).sort((a,b)=>a.s-b.s);return a[a.length>>1]};
+
+/* the game */
+let order=[],seed=2007;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+let cur=mid('wkcomp'),open=false;const tally={You:[],Insurer:[],'Chain-ladder':[],RASSID:[]};
+const step=()=>cur.s*3/100,guess=()=>+$('slide').value*step();
+function load(c){cur=c;open=false;$('slide').value=33;$('slide').disabled=false;$('show').disabled=false;$('card').textContent=`${L[c.l]}, insurer ${c.c}. It collects about ${$m(c.s)} of premium a year and has already paid ${$m(c.p[9])} on the claims of 1998 to 2007.`;$('ans').innerHTML='<p class="s">The solid line is known on 31 December 2007; amounts recovered from reinsurers can make it fall. The dashed level is your bet on the final cost.</p>';draw()}
+function draw(){const el=$('run'),w=el.clientWidth||600,h=el.clientHeight||400,r=w<520?8:120,l=0,b=26,t=24,c=cur,g=guess(),fin=c.p[9]+c.n,top=Math.max(c.p[9]+3*c.s,open?Math.max(fin,...c.p,c.p[9]+c.q[4]):0)*1.04;
+const X=i=>l+i*(w-l-r)/18,Y=v=>t+(1-v/top)*(h-t-b),P=(a,o=0)=>a.map((v,i)=>(i?'L':'M')+X(i+o).toFixed(1)+' '+Y(v).toFixed(1)).join('');let s='';
+s+=`<rect x="${X(9)}" y="${t}" width="${X(18)-X(9)}" height="${h-t-b}" fill="var(--field)"/>`;
+s+=`<path d="${P(c.p.slice(0,10))}L${X(9)} ${Y(0)}L${X(0)} ${Y(0)}Z" fill="var(--ink)" opacity=".13"/><path d="${P(c.p.slice(0,10))}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+[0,3,6,9,12,15,18].forEach(i=>{if(w<520&&i%6)if(i!==9)return;s+=`<text x="${X(i)}" y="${h-6}" text-anchor="${i?i===18?'end':'middle':'start'}">${1998+i}</text>`});
+s+=`<text class="n" x="${X(9)-8}" y="${Y(c.p[9])-12}" text-anchor="end">Paid so far ${$m(c.p[9])}</text>`;
+if(open){const q=c.q.map(v=>Y(c.p[9]+v)),x=X(18);s+=`<rect x="${x-9}" y="${q[4]}" width="18" height="${q[0]-q[4]}" fill="var(--teal)" opacity=".3"/><rect x="${x-9}" y="${q[3]}" width="18" height="${q[1]-q[3]}" fill="var(--teal)" opacity=".45"/>`;
+s+=`<path d="${P(c.p.slice(9),9)}" fill="none" stroke="var(--teal)" stroke-width="3"/><circle cx="${x}" cy="${Y(fin)}" r="7" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/>`;
+if(w>=520)s+=`<text class="n" x="${x+16}" y="${Y(fin)+4}">Final cost</text><text x="${x+16}" y="${Y(fin)+20}">${$m(fin)}</text>`}
+const y=Y(c.p[9]+g);s+=`<path d="M${X(9)} ${y}H${X(18)}" stroke="var(--claret)" stroke-width="3" stroke-dasharray="7 5"/><text class="n" x="${X(18)-14}" y="${y+(open&&fin>c.p[9]+g?18:-8)}" text-anchor="end" style="fill:var(--claret)">Your final cost ${$m(c.p[9]+g)}</text>`;
+el.innerHTML=s;$('guess').textContent=$m(g)}
+function reveal(){if(open)return;open=true;$('show').disabled=true;$('slide').disabled=true;const c=cur,R=[['You',guess()],['Insurer',c.b],['Chain-ladder',c.k],['RASSID',c.r]],big=Math.max(...R.map(x=>x[1]),c.n)*1.02;R.forEach(([k,v])=>tally[k].push(Math.abs(v/c.n-1)));
+const n=tally.You.length,av=a=>pc(a.reduce((x,y)=>x+y,0)/a.length);
+$('ans').innerHTML=`<h3>The claims needed ${$m(c.n)} more. RASSID's 90% range, the teal bar, ran from ${$m(c.q[0])} to ${$m(c.q[4])}.</h3><div class="who">${R.map(([k,v])=>`<span>${k} ${$m(v)}</span><i style="width:${100*v/big}%;background:var(--${k==='You'?'claret':k==='RASSID'?'teal':'grey'})"></i><b>${sg(v/c.n-1)}</b>`).join('')}</div>${n>1?`<p class="s">Average miss after ${n} insurers: you ${av(tally.You)}, insurers ${av(tally.Insurer)}, chain-ladder ${av(tally['Chain-ladder'])}, RASSID ${av(tally.RASSID)}.</p>`:'<p class="s">One insurer proves nothing. Play a few, or read the full test below.</p>'}`;draw()}
+$('slide').oninput=draw;$('show').onclick=reveal;$('next').onclick=()=>{if(!order.length)order=T.map(x=>[rnd(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).filter(x=>x!==cur&&x.n>0.1*x.s);load(order.pop())};
+
+/* who was right */
+const bars=(id,rows,max,f)=>$(id).innerHTML=rows.map(([n,v,k])=>`<span>${n}</span><div class="${id==='cov'?'track':''}"><i class="${k||''}" style="width:${100*v/max}%"></i></div><b>${f(v)}</b>`).join('');
+bars('err',['chain_ladder_paid','chain_ladder_case','insurer','bornhuetter_ferguson','cape_cod_case','rassid','rassid_assisted'].map(m=>[M[m],D.error[m],m.startsWith('rassid')?'t':m==='insurer'?'c':'']),1.25,v=>v.toFixed(2));
+$('errn').textContent=`${D.doubt.cases.toLocaleString('en')} reserves on accident years never seen in the design, six lines of business. In share of the reserve needed, the typical miss is ${pc(D.typical.rassid)} for RASSID, ${pc(D.typical.insurer)} for the insurers.`;
+function yr(){const el=$('yr'),w=el.clientWidth||500,h=270,l=30,r=w<460?12:150,t=14,b=26,X=i=>l+i*(w-l-r)/9,Y=v=>t+(1.2-v)/(1.2-.65)*(h-t-b);let s='';
+[.7,.8,.9,1,1.1].forEach(v=>s+=`<path d="M${l} ${Y(v)}H${w-r}" stroke="var(--line)" stroke-width="${v===1?2:1}"/><text x="0" y="${Y(v)+4}">${v.toFixed(1)}</text>`);
+D.dates.v.forEach((v,i)=>{if(w>460||i%3===0)s+=`<text x="${X(i)}" y="${h-4}" text-anchor="middle">${w>460&&i%3?"'"+String(v).slice(2):v}</text>`});
+[['insurer','claret','Insurers'],['rassid','teal','RASSID'],['rassid_assisted','ink','With their opinion']].forEach(([k,c,n])=>{const a=D.dates[k];s+=`<path d="${a.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join('')}" fill="none" stroke="var(--${c})" stroke-width="${k==='rassid_assisted'?2:3}" ${k==='rassid_assisted'?'stroke-dasharray="5 4"':''}/>`;if(w>=460)s+=`<text x="${w-r+10}" y="${Y(a[9])+(k==='rassid'?-3:k==='insurer'?4:14)}" style="fill:var(--${c});font-weight:600">${n}</text>`});
+if(w>=460)s+=`<text x="${w-r+10}" y="${Y(1)+4}">Chain-ladder</text>`;else s+=`<text x="${X(9)}" y="${Y(1.1)-10}" text-anchor="end" style="fill:var(--claret);font-weight:600">Insurers</text><text x="${X(9)}" y="${Y(.754)-12}" text-anchor="end" style="fill:var(--teal);font-weight:600">RASSID</text><text x="${X(9)}" y="${Y(.68)}" text-anchor="end" style="font-weight:600;fill:var(--ink)">With their opinion</text>`;el.innerHTML=s}
+
+/* ranges */
+bars('cov',[['Mack, case amounts',D.inside.mack_case],['Bootstrap',D.inside.bootstrap],['Bayesian (Meyers)',D.inside.bayesian],['RASSID, as tested',D.inside.rassid_frozen,'k'],['RASSID, repaired',D.inside.rassid_rolling,'k']],1,v=>pc(v));
+$('cr').textContent=D.score.bayesian.toFixed(2);$('cr2').textContent=D.score.rassid_rolling.toFixed(2);
+
+/* simulation */
+const W=[['inflation_shock','Prices jump: 8% a year instead of 3%','calendar_drift','warns of a change in costs'],['faster_settlement','Claims are settled 15% faster','settlement_drift','warns of a change in speed'],['more_prudent_case_reserves','Case reserves raised by 15%','settlement_drift','warns of a change in speed']];
+$('sim').innerHTML=W.map(([k,n,a,q])=>`<div class="v" style="gap:12px"><h3>${n}</h3><div class="dv">${[['chain_ladder_paid','Payments only'],['chain_ladder_case','With case reserves'],['bornhuetter_ferguson','Bornhuetter-F.']].map(([m,l])=>{const v=D.worlds[k][m],w=Math.abs(v)/.4*100,z=Math.abs(v)<.02;return`<span>${l}</span><div><i class="${z?'z':''}" style="${v<0?`right:75%`:`left:25%`};width:${Math.max(w,.8)}%"></i></div><b>${sg(v)}</b>`}).join('')}</div><p class="s">The platform ${q} in ${pc(D.alarms[k][a])} of cases, against ${pc(D.alarms.steady[a])} when nothing changed.</p></div>`).join('');
+const dq=D.warnings.typical_error_by_quarter_of_disagreement;$('way').textContent=`On real triangles too: when claims look settled faster, paid chain-ladder ends too high, typically by ${pc(D.warnings.chain_ladder_paid_when_settlement_looks_faster)} of a year's premium; when slower, too low by ${pc(-D.warnings.chain_ladder_paid_when_settlement_looks_slower)}.`;$('dis').textContent=`The best warning is the simplest: when payments and case amounts give different answers. In the quarter of triangles where they disagree most, RASSID's typical miss rises from ${pc(dq.rassid[0])} to ${pc(dq.rassid[3])}, and that of paid chain-ladder from ${pc(dq.chain_ladder_paid[0])} to ${pc(dq.chain_ladder_paid[3])}.`;
+
+/* finance director */
+$('who').innerHTML=Object.keys(L).map(l=>`<optgroup label="${L[l]}">${T.map((x,i)=>[x,i]).filter(([x])=>x.l===l).sort((a,b)=>b[0].s-a[0].s).map(([x,i])=>`<option value="${i}">${L[l]} ${x.c}, ${$m(x.s)} a year</option>`).join('')}</optgroup>`).join('');$('who').value=T.indexOf(mid('othliab'));
+function fin(){const c=T[+$('who').value],x=+$('sh').value/100,n=+$('du').value,b=D.base[c.l];let k=1,sum=0,rep=0,pv=0,pv0=0;c.f.forEach((v,t)=>{if(t<n)k*=(1+b+x)/(1+b);const d=Math.sqrt(D.curve[t]*D.curve[t+1]);sum+=v;rep+=v*k;pv+=v*k*d;pv0+=v*d});
+$('amt').textContent=$m(sum);$('rng').textContent=`90% range: ${$m(c.q[0])} to ${$m(c.q[4])}. The insurer had booked ${$m(c.b)}; the claims needed ${$m(c.n)}.`;$('sho').textContent=(x>0?'+':'')+(100*x).toFixed(1).replace('-','−')+' points';$('duo').textContent=n+(n>1?' years':' year');
+$('inf').innerHTML=x?`The reserve becomes <b>${$m(rep)}</b>, ${sg(rep/sum-1)}. Past inflation, ${pc(b,1)} a year, is already inside the first amount.`:`No extra inflation: the reserve does not move. Past inflation, ${pc(b,1)} a year, is already inside it.`;
+const ra=c.a*rep/sum;$('lic').innerHTML=[['Expected payments',rep],['Effect of discounting',pv-rep],['Risk adjustment',ra]].map(([a,v])=>`<span>${a}</span><span>${$m(v)}</span>`).join('')+`<span class="e">Liability</span><span class="e big">${$m(pv+ra)}</span>`}
+['who','sh','du'].forEach(i=>$(i).oninput=fin);$('fore').textContent=`A surprise from the test: knowing the future consumer price index exactly would have reduced RASSID's error by only ${pc(-D.foresight.rassid,1)}. In those years, claims costs did not follow general prices closely.`;
+
+/* movement */
+const V=[['opening','At the start of the year'],['claims_of_the_year',"The year's new claims"],['change_on_past_claims','Older claims turned out differently'],['unwinding_of_discount','Discount unwinding'],['change_in_interest_rates','Interest rates moved'],['change_in_risk_adjustment','Risk adjustment'],['payments','Paid during the year'],['oldest_year_leaves_the_data','Oldest accident year leaves the data']];
+function mov(){const y=$('ye').value,m=D.lic[y],f=v=>(v<0?'−':'')+'$'+Math.abs(v).toFixed(2)+'bn';$('yo').textContent=y;$('mov').innerHTML=V.map(([k,n])=>`<span ${k==='change_on_past_claims'?'style="font-weight:600;color:var(--claret)"':''}>${n}</span><span ${k==='change_on_past_claims'?'style="font-weight:600;color:var(--claret)"':''}>${k==='opening'?f(m[k]):(m[k]>0?'+':'')+f(m[k])}</span>`).join('')+`<span class="e">At the end of the year</span><span class="e big">${f(m.closing)}</span>`}
+$('ye').oninput=mov;
+
+/* published */
+$('chk').textContent=`Our Mack formulas give the published percentile, within 2 points, on ${D.check['Mack Paid'].within_2_points} of 200 triangles of Meyers (2019), and our bootstrap on ${D.check.ODP.within_2_points}. The rest are triangles with very small or negative amounts.`;
+$('deep').innerHTML='<tr><th></th><th>Personal auto</th><th>Comm. auto</th><th>Workers</th><th>Liability</th></tr>'+Object.entries(D.deep).map(([k,v])=>`<tr class="${k.startsWith('RASSID')?'me':''}"><td>${k}</td>${v.slice(0,4).map(x=>`<td>${pc(x,1)}</td>`).join('')}</tr>`).join('');
+$('t1').textContent=pc(D.late.ppauto,1);$('t2').textContent=pc(D.late.wkcomp,1);const ci=D.doubt['2007'].interval_95.rassid;$('lo').textContent=ci[0].toFixed(2);$('hi').textContent=ci[1].toFixed(2);
+
+load(cur);yr();fin();mov();const ro=new ResizeObserver(()=>{draw();yr()});ro.observe($('run'));ro.observe($('yr'));
+}</script></body></html>

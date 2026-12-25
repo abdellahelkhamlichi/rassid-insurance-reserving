@@ -18,6 +18,7 @@ from rassid.intervals import LEVELS, Calibration
 from rassid.methods import panel_model
 from rassid.methods.classic import tail
 from rassid.sim import experiment
+from rassid.site.build import write_history
 
 DESIGN_DATES = range(1993, 1998)
 TEST_DATES = range(1998, 2008)
@@ -44,6 +45,11 @@ def _plain(x):
     return x.item() if isinstance(x, np.generic) else x
 
 
+def _write_calibration(name: str, calibration: Calibration) -> None:
+    """Six significant digits: enough, and identical from one machine to another."""
+    (MODELS / f"{name}.json").write_text(json.dumps(_plain(calibration.to_dict()), indent=1) + "\n")
+
+
 def step_published(design: Panel) -> None:
     table = published.meyers(design)
     save("published_meyers", table)
@@ -54,14 +60,24 @@ def step_published(design: Panel) -> None:
     save("published_deep_triangle", deep.assign(average=deep.mean(axis=1)).rename_axis("model").reset_index())
 
 
-def step_design(design: Panel) -> Calibration:
+def step_design(design: Panel) -> tuple[Calibration, pd.DataFrame]:
     """Repeat the design-phase result and the interval formula, from the older file alone."""
     res = metrics.reserves(run(design, DESIGN_DATES))
     save("design_summary", metrics.summary(res).rename_axis("method").reset_index())
     calibration = intervals.calibrate(res)
     MODELS.mkdir(parents=True, exist_ok=True)
-    (MODELS / "interval.json").write_text(json.dumps(calibration.to_dict(), indent=1) + "\n")
-    return calibration
+    _write_calibration("interval", calibration)
+    return calibration, res
+
+
+def step_why_too_narrow(design: pd.DataFrame, table: pd.DataFrame) -> None:
+    """The frozen range failed. Was it the short triangles of the design dates, or did the errors themselves grow?"""
+    new = metrics.reserves(table[table.valuation >= 1998])
+    full = intervals.calibrate(design[design.valuation == 1997])                  # the only design date with ten accident years
+    inside = intervals.covers(full.quantiles(new.line, new["size"], new.rassid), new.needed.to_numpy())
+    miss = lambda res: float(((res.rassid - res.needed).abs() / res["size"]).median())  # noqa: E731
+    save("interval_failure", {"inside_90_if_calibrated_on_full_triangles_only": inside.mean(), "typical_error_design": miss(design),
+                              "typical_error_test": miss(new), "typical_error_2001": miss(new[new.valuation == 2001])})
 
 
 def step_accuracy(table: pd.DataFrame) -> None:
@@ -100,6 +116,12 @@ def _resample(res: pd.DataFrame, times: int = 2000, seed: int = 7) -> dict:
     return {"interval_95": {m: [low[k], high[k]] for k, m in enumerate(methods[:-1])},
             "rassid_better_than_insurer": float((draws[:, 0] < draws[:, 2]).mean()),
             "assisted_better_than_rassid": float((draws[:, 1] < draws[:, 0]).mean())}
+
+
+def step_unpaid(table: pd.DataFrame) -> None:
+    """Share of the final cost that is still an estimate of the insurer after ten years."""
+    new = table[(table.valuation == 2007)].groupby("line")[["final", "final_paid"]].sum()
+    save("still_unpaid", (1 - new.final_paid / new.final).to_dict())
 
 
 def needed_as_known(panel: Panel, table: pd.DataFrame, year: int) -> pd.DataFrame:
@@ -170,6 +192,11 @@ def step_bayes(panel: Panel) -> None:
     """Fit the Bayesian model on every test triangle (about twenty minutes; optional)."""
     from rassid.methods.bayes import settlement_rate
 
+    design = load_panel("design")
+    book, pick = published.book(design, "CSR")
+    snap = snapshot(design, 1997, eligible_only=False)
+    q, _ = settlement_rate(snap.paid[pick], snap.premium[pick], seed=97)
+    check_bayes(book, q, design.paid[pick][:, :, -1].sum(1))
     parts = []
     for v in TEST_DATES:
         snap = snapshot(panel, v)
@@ -178,6 +205,14 @@ def step_bayes(panel: Panel) -> None:
         print(v, len(q), flush=True)
     pd.concat(parts).to_csv(EVIDENCE / "bayesian_quantiles.csv.gz", index=False, float_format="%.5g",
                             compression={"method": "gzip", "mtime": 0})
+
+
+def check_bayes(book: pd.DataFrame, quantiles: np.ndarray, actual: np.ndarray) -> None:
+    """Our Bayesian fit against the numbers printed for the same 200 triangles."""
+    gap = (100 * intervals.position(quantiles, actual) - book["CSR.Pct"]).abs()
+    save("published_bayesian", {"triangles": len(book), "estimate_within_1_percent": int(
+        ((quantiles.mean(1) / book["CSR.Estimate"] - 1).abs() < 0.01).sum()), "median_gap_in_points": gap.median(),
+        "inside_90_ours": intervals.covers(quantiles, actual).mean(), "inside_90_published": book["CSR.Pct"].between(5, 95).mean()})
 
 
 def bayes_table(snap: Snapshot, quantiles: np.ndarray, trouble: np.ndarray) -> pd.DataFrame:
@@ -291,16 +326,18 @@ def step_live(panel: Panel, table: pd.DataFrame, frozen: Calibration) -> None:
     train = history.lessons(2016, last_valuation=2007)
     panel_model.fit(train, learned_at=2016).save(MODELS / "independent")
     live = rolling_calibration(frozen, needed_as_known(panel, table, 2016))
-    (MODELS / "interval_live.json").write_text(json.dumps(live.to_dict(), indent=1) + "\n")
+    _write_calibration("interval_live", live)
 
 
 def main() -> None:
     design = load_panel("design")
     step_published(design)
-    frozen = step_design(design)
+    frozen, design_reserves = step_design(design)
     panel = load_panel("full")
     table = run(panel, range(1993, 2008))
     step_accuracy(table)
+    step_unpaid(table)
+    step_why_too_narrow(design_reserves, table)
     kept = step_intervals(panel, table, frozen)
     signals = step_warnings(panel, table)
     step_inflation(panel, table)
@@ -309,4 +346,5 @@ def main() -> None:
     errors, alarms = experiment.run()
     save("simulation_errors", errors)
     save("simulation_alarms", alarms)
+    write_history()
     step_live(panel, table, frozen)

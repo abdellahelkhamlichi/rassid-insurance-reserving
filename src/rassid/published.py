@@ -43,17 +43,21 @@ CODES = {
 }
 
 
+def book(panel: Panel, sheet: str) -> tuple[pd.DataFrame, np.ndarray]:
+    """One sheet of published results, and the rows of the panel it speaks of."""
+    page = pd.read_excel(fetch("published")["Model_Output.xlsx"], sheet_name=sheet)
+    key = pd.MultiIndex.from_frame(panel.insurers[["line", "code"]])
+    return page, key.get_indexer(pd.MultiIndex.from_arrays([page.Line.map(LINES), page.Group]))
+
+
 def meyers(panel: Panel) -> pd.DataFrame:
     """Mack and bootstrap on the 200 triangles of Meyers (2019): estimate, standard error, percentile of the outcome."""
     snap = snapshot(panel, 1997, eligible_only=False)
-    key = pd.MultiIndex.from_frame(panel.insurers[["line", "code"]])
-    path = fetch("published")["Model_Output.xlsx"]
     rows = []
     for sheet, measure, names in (("Mack Paid", "paid", ("Mack.Estimate", "Mack.SE", "Pct.Mack")),
                                   ("Mack Incurred", "case", ("Mack.Estimate", "Mack.SE", "Pct.Mack")),
                                   ("ODP", "paid", ("ODP.Estimate", "ODP.SE", "ODP.Percentile"))):
-        book = pd.read_excel(path, sheet_name=sheet)
-        pick = key.get_indexer(pd.MultiIndex.from_arrays([book.Line.map(LINES), book.Group]))
+        page, pick = book(panel, sheet)
         tri = np.maximum(getattr(snap, measure)[pick], 1)                  # the author replaces amounts below 1 by 1
         actual = getattr(panel, measure)[pick][:, :, -1].sum(1)
         if sheet == "ODP":
@@ -65,9 +69,9 @@ def meyers(panel: Panel) -> pd.DataFrame:
             estimate, error = fit.ultimate.sum(1), fit.total_se
             sigma2 = np.log1p((error / estimate) ** 2)
             place = 100 * norm.cdf((np.log(np.maximum(actual, 1)) - np.log(estimate) + sigma2 / 2) / np.sqrt(sigma2))
-        rows.append(pd.DataFrame({"method": sheet, "line": book.Line.map(LINES), "code": book.Group, "estimate": estimate,
-                                  "published_estimate": book[names[0]], "error": error, "published_error": book[names[1]],
-                                  "percentile": place, "published_percentile": book[names[2]]}))
+        rows.append(pd.DataFrame({"method": sheet, "line": page.Line.map(LINES), "code": page.Group, "estimate": estimate,
+                                  "published_estimate": page[names[0]], "error": error, "published_error": page[names[1]],
+                                  "percentile": place, "published_percentile": page[names[2]]}))
     return pd.concat(rows, ignore_index=True)
 
 

@@ -1,0 +1,7 @@
+{
+ "triangles": 200,
+ "estimate_within_1_percent": 183,
+ "median_gap_in_points": 1.145,
+ "inside_90_ours": 0.88,
+ "inside_90_published": 0.905
+}

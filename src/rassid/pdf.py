@@ -81,8 +81,8 @@ TEXT = {
         "drift": "Les deux dernières années calendaires ne suivent pas le développement habituel.",
         "after": "Ce qui s'est passé ensuite", "truth": "Dix ans après chaque survenance, on connaît la provision vraiment nécessaire : "
                  "{x}. RASSID s'en écartait de {a}, l'assureur de {b}.",
-        "foot": "Données réelles issues de déclarations réglementaires américaines, nettes de réassurance ; assureurs désignés par leur code. "
-                "Usage pédagogique et de recherche.",
+        "foot": "Données réelles issues de déclarations réglementaires américaines, nettes de réassurance ; assureurs désignés "
+                "par leur code. Usage pédagogique et de recherche.",
     },
 }
 

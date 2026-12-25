@@ -1,0 +1,25 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python }}", cache: pip }
+      - run: pip install -e ".[dev]"
+      - run: rassid download
+      - run: ruff check .
+      - run: pytest -q
+      - name: Report and page match the evidence files
+        run: rassid report && rassid site && git diff --exit-code docs README.md README.fr.md site
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build --wait
+      - run: curl --fail -s "localhost:8000/v1/insurers/wkcomp/2623/2007" | grep needed
+      - run: curl --fail -s localhost:8080 | grep -c RASSID
