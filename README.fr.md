@@ -1,5 +1,7 @@
 # RASSID : combien un assureur doit-il mettre de côté ?
 
+**[Ouvrir la page interactive](https://abdellahelkhamlichi.github.io/rassid-insurance-reserving/)**
+
 Un sinistre peut se payer sur dix ans. Chaque 31 décembre, l'assureur doit dire ce que ses anciens sinistres coûteront encore, et avec
 quelle certitude. RASSID répond avec les méthodes actuarielles et un modèle qui apprend de centaines d'assureurs, puis compare chaque
 réponse à ce qui a vraiment été payé.

@@ -1,5 +1,7 @@
 # RASSID: how much should an insurer set aside?
 
+**[Open the interactive page](https://abdellahelkhamlichi.github.io/rassid-insurance-reserving/)**
+
 A claim can be paid over ten years. Every 31 December, an insurer must say what its old claims will still cost, and how sure it is.
 RASSID answers with actuarial methods and a model that learns from hundreds of insurers, then does what is rarely possible: it compares
 each answer with what was really paid.
